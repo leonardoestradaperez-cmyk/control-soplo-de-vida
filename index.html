@@ -151,10 +151,10 @@
         </div>
 
         <div class="section-box">
-          <div class="section-title">Oración personal</div>
+          <div class="section-title">Oración personal (estado y minutos)</div>
           <div class="timer-bar">
             <div>
-              <div class="small">Cronómetro (opcional)</div>
+              <div class="small">Cronómetro de oración personal (opcional)</div>
               <div class="timer-display" id="timerDisplay">00:00</div>
             </div>
             <div style="display:flex; gap:8px; flex-wrap:wrap;">
@@ -174,7 +174,7 @@
               </select>
             </div>
             <div>
-              <label for="minutos">Minutos de oración personal *</label>
+              <label for="minutos">Minutos que oraste *</label>
               <input id="minutos" type="number" min="0" value="15" required style="margin-bottom:0;" />
             </div>
           </div>
@@ -196,8 +196,8 @@
           </div>
         </div>
 
-        <label for="peticionesOracion">Peticiones o motivos de oración</label>
-        <textarea id="peticionesOracion" placeholder="Motivos o peticiones de oración..."></textarea>
+        <label for="peticionOracion">Petición de oración</label>
+        <textarea id="peticionOracion" placeholder="Petición o motivo de oración..."></textarea>
 
         <label for="pasaje">Pasaje o tema</label>
         <input id="pasaje" placeholder="Ej. Salmos 23" />
@@ -395,15 +395,17 @@
         const mins = status === 'No'
           ? 0
           : Math.max(0, Number(document.getElementById('minutos').value || 0));
+        const resumen = status === 'No' ? 'No (0 min)' : `${status} (${mins} min)`;
 
         const payload = {
           nombre: document.getElementById('nombre').value.trim(),
           ministerio: document.getElementById('ministerio').value.trim(),
-          oracion_personal_estado: status,
-          minutos_oracion: mins,
           devocional: document.getElementById('devocional').value,
           personas_oracion: personas,
-          peticiones_oracion: document.getElementById('peticionesOracion').value.trim(),
+          peticion_oracion: document.getElementById('peticionOracion').value.trim(),
+          oracion_personal_estado: status,
+          minutos_oracion: mins,
+          oracion_personal_resumen: resumen,
           pasaje: document.getElementById('pasaje').value.trim(),
           notas: document.getElementById('notas').value.trim(),
           fotoBase64: selectedFile ? await fileToBase64(selectedFile) : ''
