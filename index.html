@@ -190,7 +190,7 @@
     <div class="card" id="adminBox" style="display:none;">
       <h3 style="margin-top:0;">Acceso de administrador</h3>
       <div class="small" style="margin-bottom:10px;">
-        Los registros y la descarga en Excel (.xlsx) se administran directamente en tu cuenta privada de Google Sheets (no se comparten con quienes envían).
+        Los registros y la descarga en Excel (.xlsx) se administran directamente en tu cuenta privada de Google Sheets.
       </div>
       <input id="adminPin" type="password" placeholder="Clave de administrador" />
       <div style="display:flex; gap:8px; flex-wrap:wrap;">
@@ -202,7 +202,7 @@
   </div>
 
   <script>
-    const SHEETS_WEBAPP_URL = 'PEGA_AQUI_TU_URL_DE_APPS_SCRIPT';
+    const SHEETS_WEBAPP_URL = 'https://script.google.com/macros/s/AKfycbxzjIMtKGuwng2ELqwXlvH7XOb8a1RVKwgthYV1VN3DnH7LYwPfdImke1xwuh3JMkc/exec';
 
     let selectedFile = null;
     let timerSeconds = 0;
@@ -221,19 +221,14 @@
         el.innerHTML = '<div class="msg" style="background:rgba(239,68,68,.15);color:#fca5a5;">Ingresa tu clave.</div>';
         return;
       }
-      if (!SHEETS_WEBAPP_URL.startsWith('https://')) {
-        el.innerHTML = '<div class="msg" style="background:rgba(239,68,68,.15);color:#fca5a5;">Falta configurar SHEETS_WEBAPP_URL.</div>';
-        return;
-      }
       try {
-        // Con no-cors no se puede leer respuesta; solo confirmamos que el endpoint responde sin error de red
         await fetch(SHEETS_WEBAPP_URL, {
           method: 'POST',
           mode: 'no-cors',
           headers: { 'Content-Type': 'text/plain;charset=utf-8' },
           body: JSON.stringify({ action: 'verify_admin', pin })
         });
-        el.innerHTML = '<div class="msg" style="background:rgba(56,189,248,.15);color:#7dd3fc;">Solicitud enviada. Revisa tus registros desde sheets.google.com y descarga Excel (.xlsx) desde Archivo → Descargar.</div>';
+        el.innerHTML = '<div class="msg" style="background:rgba(56,189,248,.15);color:#7dd3fc;">Solicitud enviada. Revisa tus registros en tu cuenta privada de Google Sheets y descarga Excel (.xlsx) desde Archivo → Descargar.</div>';
       } catch (err) {
         el.innerHTML = `<div class="msg" style="background:rgba(239,68,68,.15);color:#fca5a5;">Error de red: ${escapeHtml(err.message || err)}</div>`;
       }
@@ -351,10 +346,6 @@
       msg.innerHTML = '';
 
       try {
-        if (!SHEETS_WEBAPP_URL.startsWith('https://')) {
-          throw new Error('Configura SHEETS_WEBAPP_URL con tu URL de Apps Script.');
-        }
-
         const personas = Array.from(document.querySelectorAll('#prayerList input'))
           .map((i) => i.value.trim())
           .filter(Boolean)
