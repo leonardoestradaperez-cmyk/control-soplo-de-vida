@@ -135,7 +135,7 @@
 
         <div class="timer-box">
           <div>
-            <div class="small">Cronómetro de oración (opcional)</div>
+            <div class="small">Cronómetro de oración personal (opcional)</div>
             <div class="timer-display" id="timerDisplay">00:00</div>
           </div>
           <div style="display:flex; gap:8px; flex-wrap:wrap;">
@@ -147,9 +147,20 @@
 
         <div class="row">
           <div>
-            <label for="minutos">Tiempo de oración (minutos) *</label>
+            <label for="oracionPersonalEstado">¿Hiciste oración personal?</label>
+            <select id="oracionPersonalEstado">
+              <option value="Sí">Sí</option>
+              <option value="Parcial">Parcial</option>
+              <option value="No">No</option>
+            </select>
+          </div>
+          <div>
+            <label for="minutos">Tiempo de oración personal (minutos) *</label>
             <input id="minutos" type="number" min="0" value="15" required />
           </div>
+        </div>
+
+        <div class="row">
           <div>
             <label for="devocional">¿Hiciste devocional?</label>
             <select id="devocional">
@@ -158,19 +169,15 @@
               <option value="No">No</option>
             </select>
           </div>
-        </div>
-
-        <div class="row">
           <div>
             <label>Persona o personal a quien le compartiste</label>
             <div id="prayerList"></div>
-            <button class="btn btn-ghost" type="button" onclick="addPrayer()" style="margin-bottom:12px;">+ Agregar persona</button>
-          </div>
-          <div>
-            <label for="oracionPersonal">Oración personal</label>
-            <textarea id="oracionPersonal" placeholder="Peticiones o motivos de oración personal..."></textarea>
+            <button class="btn btn-ghost" type="button" onclick="addPrayer()" style="margin-bottom:8px;">+ Agregar persona</button>
           </div>
         </div>
+
+        <label for="peticionesOracion">Peticiones o motivos de oración</label>
+        <textarea id="peticionesOracion" placeholder="Motivos o peticiones de oración..."></textarea>
 
         <label for="pasaje">Pasaje o tema</label>
         <input id="pasaje" placeholder="Ej. Salmos 23" />
@@ -202,7 +209,7 @@
   </div>
 
   <script>
-    const SHEETS_WEBAPP_URL = 'https://script.google.com/macros/s/AKfycbxzjIMtKGuwng2ELqwXlvH7XOb8a1RVKwgthYV1VN3DnH7LYwPfdImke1xwuh3JMkc/exec';
+    const SHEETS_WEBAPP_URL = 'https://script.google.com/macros/s/AKfycbzogIE_MtJqKhkU8tDN2NrIsRbPzJZ9QbiLf7AHYWmeGKkH03BO1h6bOgfFYsGPgI8E/exec';
 
     let selectedFile = null;
     let timerSeconds = 0;
@@ -354,10 +361,11 @@
         const payload = {
           nombre: document.getElementById('nombre').value.trim(),
           ministerio: document.getElementById('ministerio').value.trim(),
+          oracion_personal_estado: document.getElementById('oracionPersonalEstado').value,
           minutos_oracion: Math.max(0, Number(document.getElementById('minutos').value || 0)),
-          personas_oracion: personas,
           devocional: document.getElementById('devocional').value,
-          oracion_personal: document.getElementById('oracionPersonal').value.trim(),
+          personas_oracion: personas,
+          peticiones_oracion: document.getElementById('peticionesOracion').value.trim(),
           pasaje: document.getElementById('pasaje').value.trim(),
           notas: document.getElementById('notas').value.trim(),
           fotoBase64: selectedFile ? await fileToBase64(selectedFile) : ''
