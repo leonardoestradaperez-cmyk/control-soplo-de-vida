@@ -42,6 +42,19 @@
       padding: 16px;
       margin-bottom: 14px;
     }
+    .section-box {
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      margin-bottom: 14px;
+    }
+    .section-title {
+      font-size: 0.98rem;
+      font-weight: 700;
+      margin: 0 0 10px 0;
+      color: var(--text);
+    }
     label {
       display: block;
       font-size: 0.9rem;
@@ -58,6 +71,10 @@
       font-size: 1rem;
       margin-bottom: 12px;
     }
+    .section-box input,
+    .section-box select {
+      background: var(--card);
+    }
     textarea { min-height: 82px; resize: vertical; }
     .row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
     @media (max-width: 620px) { .row { grid-template-columns: 1fr; } }
@@ -72,11 +89,11 @@
     .btn:disabled { opacity: 0.6; cursor: not-allowed; }
     .btn-primary { background: var(--accent); color: #062033; }
     .btn-ghost { background: transparent; color: var(--text); border: 1px solid var(--border); }
-    .timer-box {
-      background: var(--card-2);
+    .timer-bar {
+      background: var(--card);
       border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 12px;
+      border-radius: 10px;
+      padding: 10px 12px;
       margin-bottom: 12px;
       display: flex;
       justify-content: space-between;
@@ -86,7 +103,7 @@
     }
     .timer-display {
       font-variant-numeric: tabular-nums;
-      font-size: 1.45rem;
+      font-size: 1.35rem;
       font-weight: 700;
       color: var(--accent);
     }
@@ -133,30 +150,33 @@
           </div>
         </div>
 
-        <div class="timer-box">
-          <div>
-            <div class="small">Cronómetro de oración personal (opcional)</div>
-            <div class="timer-display" id="timerDisplay">00:00</div>
+        <div class="section-box">
+          <div class="section-title">Oración personal</div>
+          <div class="timer-bar">
+            <div>
+              <div class="small">Cronómetro (opcional)</div>
+              <div class="timer-display" id="timerDisplay">00:00</div>
+            </div>
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+              <button class="btn btn-primary" type="button" id="timerToggleBtn" onclick="toggleTimer()">Iniciar</button>
+              <button class="btn btn-ghost" type="button" onclick="applyTimerMinutes()">Pasar a minutos</button>
+              <button class="btn btn-ghost" type="button" onclick="resetTimer()">Reiniciar</button>
+            </div>
           </div>
-          <div style="display:flex; gap:8px; flex-wrap:wrap;">
-            <button class="btn btn-primary" type="button" id="timerToggleBtn" onclick="toggleTimer()">Iniciar</button>
-            <button class="btn btn-ghost" type="button" onclick="applyTimerMinutes()">Pasar a minutos</button>
-            <button class="btn btn-ghost" type="button" onclick="resetTimer()">Reiniciar</button>
-          </div>
-        </div>
 
-        <div class="row">
-          <div>
-            <label for="oracionPersonalEstado">¿Hiciste oración personal?</label>
-            <select id="oracionPersonalEstado">
-              <option value="Sí">Sí</option>
-              <option value="Parcial">Parcial</option>
-              <option value="No">No</option>
-            </select>
-          </div>
-          <div>
-            <label for="minutos">Tiempo de oración personal (minutos) *</label>
-            <input id="minutos" type="number" min="0" value="15" required />
+          <div class="row">
+            <div>
+              <label for="oracionPersonalEstado">¿Hiciste oración personal?</label>
+              <select id="oracionPersonalEstado" onchange="syncMinutesWithStatus()">
+                <option value="Sí">Sí</option>
+                <option value="Parcial">Parcial</option>
+                <option value="No">No</option>
+              </select>
+            </div>
+            <div>
+              <label for="minutos">Minutos de oración personal *</label>
+              <input id="minutos" type="number" min="0" value="15" required style="margin-bottom:0;" />
+            </div>
           </div>
         </div>
 
@@ -268,6 +288,19 @@
     function applyTimerMinutes() {
       const mins = timerSeconds === 0 ? 0 : Math.max(1, Math.round(timerSeconds / 60));
       document.getElementById('minutos').value = mins;
+      if (mins > 0 && document.getElementById('oracionPersonalEstado').value === 'No') {
+        document.getElementById('oracionPersonalEstado').value = 'Sí';
+      }
+    }
+
+    function syncMinutesWithStatus() {
+      const status = document.getElementById('oracionPersonalEstado').value;
+      const minInput = document.getElementById('minutos');
+      if (status === 'No') {
+        minInput.value = 0;
+      } else if (Number(minInput.value) === 0) {
+        minInput.value = 15;
+      }
     }
 
     function resetTimer() {
@@ -358,11 +391,16 @@
           .filter(Boolean)
           .join(', ');
 
+        const status = document.getElementById('oracionPersonalEstado').value;
+        const mins = status === 'No'
+          ? 0
+          : Math.max(0, Number(document.getElementById('minutos').value || 0));
+
         const payload = {
           nombre: document.getElementById('nombre').value.trim(),
           ministerio: document.getElementById('ministerio').value.trim(),
-          oracion_personal_estado: document.getElementById('oracionPersonalEstado').value,
-          minutos_oracion: Math.max(0, Number(document.getElementById('minutos').value || 0)),
+          oracion_personal_estado: status,
+          minutos_oracion: mins,
           devocional: document.getElementById('devocional').value,
           personas_oracion: personas,
           peticiones_oracion: document.getElementById('peticionesOracion').value.trim(),
